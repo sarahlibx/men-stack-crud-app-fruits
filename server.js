@@ -5,6 +5,7 @@ const express = require("express");
 const mongoose = require("mongoose"); // require package
 const methodOverride = require("method-override"); 
 const morgan = require("morgan"); 
+const path = require("path");
 
 const app = express();
 
@@ -18,6 +19,8 @@ mongoose.connection.on("connected", () => {
 app.use(express.urlencoded({ extended: false }));
 app.use(methodOverride("_method"));
 app.use(morgan("dev")); 
+
+app.use(express.static(path.join(__dirname, "public")));
 
 const Fruit = require("./models/fruits.js");
 
@@ -56,6 +59,12 @@ app.get("/fruits/:fruitId/edit", async (req, res) => {
 // server.js
 
 app.put("/fruits/:fruitId", async (req, res) => {
+   // Handle the 'isReadyToEat' checkbox data
+  if (req.body.isReadyToEat === "on") {
+    req.body.isReadyToEat = true;
+  } else {
+    req.body.isReadyToEat = false;
+  }
   // Update the fruit in the database
   await Fruit.findByIdAndUpdate(req.params.fruitId, req.body);
 
